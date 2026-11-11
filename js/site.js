@@ -21,9 +21,9 @@ const movies = {
     backdrop: "assets/movies/th-angry-birds-movie-3/angry-birds-bg.jpg",
     video: "assets/movies/th-angry-birds-movie-3/abm3.mp4",
     release: "2026-12-23T16:00:00+08:00",
-    cinemaRelease: "2027-01-01T00:00:00+08:00",
-    cinemaReleaseLabel: "THIS JANUARY 2027"
+    cinemaRelease: "2027-01-20T12:00:00+08:00",
   },
+
   "bluey": {
     title: "THE BLUEY MOVIE",
     subheading: "A new adventure awaits",
