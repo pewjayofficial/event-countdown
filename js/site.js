@@ -203,13 +203,21 @@ function playVideoClip(clip) {
   if (!clip) return;
   page.classList.remove("video-ready");
   playHint.textContent = "";
+  video.muted = false;
   video.pause();
   source.src = clip.src;
   video.load();
   const playAttempt = video.play();
   if (playAttempt && typeof playAttempt.catch === "function") {
     playAttempt.catch(() => {
-      playHint.textContent = "Tap or click anywhere to start the video with sound";
+      video.muted = true;
+      const mutedAttempt = video.play();
+      playHint.textContent = "Autoplay with sound was blocked. Tap anywhere to enable sound.";
+      if (mutedAttempt && typeof mutedAttempt.catch === "function") {
+        mutedAttempt.catch(() => {
+          playHint.textContent = "Video autoplay is blocked by this browser";
+        });
+      }
     });
   }
 }
@@ -325,14 +333,15 @@ tvSpotSelect.addEventListener("change", (event) => {
 });
 
 document.addEventListener("pointerdown", () => {
-  if (video.paused && activeMovie) {
-    video.play().then(() => {
-      playHint.textContent = "";
-    }).catch((error) => {
-      console.error("Unable to start the movie trailer:", error);
-    });
-  }
-}, { once: true });
+  if (!video.muted) return;
+  video.muted = false;
+  video.play().then(() => {
+    playHint.textContent = "";
+  }).catch(() => {
+    video.muted = true;
+    playHint.textContent = "Tap anywhere to enable sound.";
+  });
+});
 
 makeCountdownUnits(countdowns[0].element);
 makeCountdownUnits(countdowns[1].element);
