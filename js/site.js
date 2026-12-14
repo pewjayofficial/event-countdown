@@ -33,6 +33,7 @@ const movies = {
       { label: "What’s your Coffee Order?", src: "assets/movies/the-angry-birds-movie-3/tv-spot/5.mp4" },
       { label: "Dinner Time", src: "assets/movies/the-angry-birds-movie-3/tv-spot/6.mp4" },
       { label: "Hamazon Delivery on the way", src: "assets/movies/the-angry-birds-movie-3/tv-spot/7.mp4" }
+      { label: "A Family Story Like No Other.mp4", src: "assets/movies/the-angry-birds-movie-3/tv-spot/8.mp4" }
     ],
     release: "2026-12-23T16:00:00+08:00",
     cinemaRelease: "2027-01-20T12:00:00+08:00",
