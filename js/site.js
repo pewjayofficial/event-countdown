@@ -21,6 +21,7 @@ const movies = {
     logo: "assets/movies/the-angry-birds-movie-3/logo-movie.png",
     backdrop: "assets/movies/the-angry-birds-movie-3/angry-birds-bg.jpg",
     trailerVideos: [
+      { label: "Teaser", src: "assets/movies/the-angry-birds-movie-3/trailer/teaser.mp4" },
       { label: "Trailer 1", src: "assets/movies/the-angry-birds-movie-3/trailer/1.mp4" },
       { label: "Trailer 2", src: "assets/movies/the-angry-birds-movie-3/trailer/2.mp4" }
     ],
