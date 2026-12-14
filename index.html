@@ -28,14 +28,32 @@
       <a class="brand" href="https://pewjayofficial.github.io/pewjay-official_1.0.0" aria-label="MegaWorld Cinemas home">
         <img src="assets/logo-name.png" alt="MegaWorld Cinemas">
       </a>
-      <label class="movie-picker">
-        <span class="visually-hidden">Choose a movie</span>
-        <select id="movie-select" aria-label="Choose a movie">
-          <option value="angry-birds">The Angry Birds Movie 3</option>
-          <option value="bluey">The Bluey Movie</option>
-        </select>
-        <span class="select-chevron" aria-hidden="true"></span>
-      </label>
+      <div class="movie-controls">
+        <label class="movie-picker">
+          <span class="visually-hidden">Choose a movie</span>
+          <select id="movie-select" aria-label="Choose a movie">
+            <option value="angry-birds">The Angry Birds Movie 3</option>
+            <option value="bluey">The Bluey Movie</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true"></span>
+        </label>
+        <div class="optional-video-pickers" aria-label="Optional movie videos">
+          <label class="video-picker">
+            <span class="visually-hidden">Choose an optional trailer video</span>
+            <select id="trailer-select" aria-label="Trailer video optional">
+              <option value="">TRAILER VIDEO OPTIONAL</option>
+            </select>
+            <span class="select-chevron" aria-hidden="true"></span>
+          </label>
+          <label class="video-picker">
+            <span class="visually-hidden">Choose an optional TV spot</span>
+            <select id="tv-spot-select" aria-label="TV spot optional">
+              <option value="">TV SPOT OPTIONAL</option>
+            </select>
+            <span class="select-chevron" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
     </header>
 
     <section class="movie-details" aria-live="polite">

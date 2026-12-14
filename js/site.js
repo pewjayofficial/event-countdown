@@ -6,7 +6,8 @@
 //   subheading: "Short tagline",
 //   logo: "assets/movies/movie-folder/logo.png",
 //   backdrop: "assets/movies/movie-folder/background.jpg",
-//   video: "assets/movies/movie-folder/trailer.mp4",
+//   trailerVideos: [{ label: "Trailer 1", src: "assets/movies/movie-folder/trailer/1.mp4" }],
+//   tvSpotVideos: [{ label: "TV Spot 1", src: "assets/movies/movie-folder/tv-spot/1.mp4" }],
 //   release: "2027-12-25T00:00:00+08:00",
 //   releaseLabel: "THIS DECEMBER 2027" (optional theater card label instead of countdown)
 //   cinemaRelease: null (means no cinema release, or use a date string for a specific release date)
@@ -17,9 +18,21 @@ const movies = {
   "angry-birds": {
     title: "THE ANGRY BIRDS MOVIE 3",
     subheading: "The flock is back",
-    logo: "assets/movies/th-angry-birds-movie-3/logo-movie.png",
-    backdrop: "assets/movies/th-angry-birds-movie-3/angry-birds-bg.jpg",
-    video: "assets/movies/th-angry-birds-movie-3/abm3.mp4",
+    logo: "assets/movies/the-angry-birds-movie-3/logo-movie.png",
+    backdrop: "assets/movies/the-angry-birds-movie-3/angry-birds-bg.jpg",
+    trailerVideos: [
+      { label: "Trailer 1", src: "assets/movies/the-angry-birds-movie-3/trailer/1.mp4" },
+      { label: "Trailer 2", src: "assets/movies/the-angry-birds-movie-3/trailer/2.mp4" }
+    ],
+    tvSpotVideos: [
+      { label: "EGGstinct", src: "assets/movies/the-angry-birds-movie-3/tv-spot/1.mp4" },
+      { label: "Explain it to me like I'm Stupid", src: "assets/movies/the-angry-birds-movie-3/tv-spot/2.mp4" },
+      { label: "Slay Queen", src: "assets/movies/the-angry-birds-movie-3/tv-spot/3.mp4" },
+      { label: "Poker Night", src: "assets/movies/the-angry-birds-movie-3/tv-spot/4.mp4" },
+      { label: "What’s your Coffee Order?", src: "assets/movies/the-angry-birds-movie-3/tv-spot/5.mp4" },
+      { label: "Dinner Time", src: "assets/movies/the-angry-birds-movie-3/tv-spot/6.mp4" },
+      { label: "Hamazon Delivery on the way", src: "assets/movies/the-angry-birds-movie-3/tv-spot/7.mp4" }
+    ],
     release: "2026-12-23T16:00:00+08:00",
     cinemaRelease: "2027-01-20T12:00:00+08:00",
   },
@@ -29,7 +42,10 @@ const movies = {
     subheading: "A new adventure awaits",
     logo: "assets/movies/the-bluey-movie/bluey-logo.png",
     backdrop: "assets/movies/the-bluey-movie/bluey-bg.jpg",
-    video: "assets/movies/the-bluey-movie/tbm.mp4",
+    trailerVideos: [
+      { label: "Teaser", src: "assets/movies/the-bluey-movie/trailer/teaser.mp4" }
+    ],
+    tvSpotVideos: [],
     release: "2027-08-06T00:00:00+08:00",
     cinemaRelease: null
   }
@@ -39,6 +55,8 @@ const page = document.querySelector("#movie-page");
 const video = document.querySelector("#movie-video");
 const source = document.querySelector("#movie-source");
 const select = document.querySelector("#movie-select");
+const trailerSelect = document.querySelector("#trailer-select");
+const tvSpotSelect = document.querySelector("#tv-spot-select");
 const backdrop = document.querySelector("#backdrop");
 const movieLogo = document.querySelector("#movie-logo");
 const movieTitle = document.querySelector("#movie-title");
@@ -165,6 +183,37 @@ function startCountdowns(movie) {
   }, 1000);
 }
 
+function populateVideoSelect(selectElement, placeholder, videos) {
+  selectElement.replaceChildren();
+  const placeholderOption = document.createElement("option");
+  placeholderOption.value = "";
+  placeholderOption.textContent = placeholder;
+  selectElement.append(placeholderOption);
+
+  for (const [index, clip] of videos.entries()) {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = clip.label;
+    selectElement.append(option);
+  }
+  selectElement.disabled = videos.length === 0;
+}
+
+function playVideoClip(clip) {
+  if (!clip) return;
+  page.classList.remove("video-ready");
+  playHint.textContent = "";
+  video.pause();
+  source.src = clip.src;
+  video.load();
+  const playAttempt = video.play();
+  if (playAttempt && typeof playAttempt.catch === "function") {
+    playAttempt.catch(() => {
+      playHint.textContent = "Tap or click anywhere to start the video with sound";
+    });
+  }
+}
+
 function loadBackdropImage(url) {
   const requestId = ++backgroundRequest;
   page.classList.add("is-changing-backdrop");
@@ -219,18 +268,20 @@ function loadMovie(movieId, animate = false) {
     loadBackdropImage(movie.backdrop);
     startCountdowns(movie);
 
+    populateVideoSelect(trailerSelect, "TRAILER", movie.trailerVideos || []);
+    populateVideoSelect(tvSpotSelect, "TV SPOT", movie.tvSpotVideos || []);
+
     page.classList.remove("video-ready");
     loadingState.textContent = "Preparing the picture";
+    trailerSelect.value = "";
+    tvSpotSelect.value = "";
     playHint.textContent = "";
-    video.pause();
-    source.src = movie.video;
-    video.load();
-    const playAttempt = video.play();
-    if (playAttempt && typeof playAttempt.catch === "function") {
-      playAttempt.catch(() => {
-        if (activeMovie !== movie) return;
-        playHint.textContent = "Tap or click anywhere to start the trailer with sound";
-      });
+    const defaultTrailer = (movie.trailerVideos || [])[0];
+    if (defaultTrailer) playVideoClip(defaultTrailer);
+    else {
+      video.pause();
+      source.removeAttribute("src");
+      video.load();
     }
   };
 
@@ -255,6 +306,22 @@ video.addEventListener("error", () => {
 
 select.addEventListener("change", (event) => {
   loadMovie(event.currentTarget.value, true);
+});
+
+trailerSelect.addEventListener("change", (event) => {
+  const clip = activeMovie?.trailerVideos?.[Number(event.currentTarget.value)];
+  if (clip) {
+    tvSpotSelect.value = "";
+    playVideoClip(clip);
+  }
+});
+
+tvSpotSelect.addEventListener("change", (event) => {
+  const clip = activeMovie?.tvSpotVideos?.[Number(event.currentTarget.value)];
+  if (clip) {
+    trailerSelect.value = "";
+    playVideoClip(clip);
+  }
 });
 
 document.addEventListener("pointerdown", () => {
