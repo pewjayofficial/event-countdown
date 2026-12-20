@@ -35,7 +35,9 @@ const movies = {
       { label: "Hamazon Delivery on the way", src: "assets/movies/the-angry-birds-movie-3/tv-spot/7.mp4" },
       { label: "A Family Story Like No Other", src: "assets/movies/the-angry-birds-movie-3/tv-spot/8.mp4" },
       { label: '"Guess Who"', src: "assets/movies/the-angry-birds-movie-3/tv-spot/9.mp4" },
-      { label: "Holiday Stress Season", src: "assets/movies/the-angry-birds-movie-3/tv-spot/10.mp4" }
+      { label: "Holiday Stress Season", src: "assets/movies/the-angry-birds-movie-3/tv-spot/10.mp4" },
+      { label: "Team Chuck vs. Team Sonic", src: "assets/movies/the-angry-birds-movie-3/tv-spot/11.mp4" },
+      { label: "Let it Drop", src: "assets/movies/the-angry-birds-movie-3/tv-spot/12.mp4" }
     ],
     release: "2026-12-23T16:00:00+08:00",
     cinemaRelease: "2027-01-20T12:00:00+08:00",
