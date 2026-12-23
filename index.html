@@ -37,15 +37,15 @@
           </select>
           <span class="select-chevron" aria-hidden="true"></span>
         </label>
-        <div class="optional-video-pickers" aria-label="Optional movie videos">
-          <label class="video-picker">
+        <div class="optional-video-pickers" aria-label="Optional movie videos" hidden>
+          <label class="video-picker" hidden>
             <span class="visually-hidden">Choose an optional trailer video</span>
             <select id="trailer-select" aria-label="Trailer video optional">
               <option value="">TRAILER VIDEO OPTIONAL</option>
             </select>
             <span class="select-chevron" aria-hidden="true"></span>
           </label>
-          <label class="video-picker">
+          <label class="video-picker" hidden>
             <span class="visually-hidden">Choose an optional TV spot</span>
             <select id="tv-spot-select" aria-label="TV spot optional">
               <option value="">TV SPOT OPTIONAL</option>
@@ -67,19 +67,7 @@
       </div>
     </section>
 
-    <aside class="countdowns" aria-label="Premiere countdowns">
-      <section class="countdown-card">
-        <h2 class="countdown-heading">THIS THEATERS</h2>
-        <div class="countdown-units" id="theater-countdown" aria-label="Theater countdown"></div>
-      </section>
-      <section class="countdown-card cinema-card">
-        <div class="countdown-heading cinema-heading">
-          <img src="assets/movies/MegaWorldCinemas.png" alt="" class="cinema-logo">
-          <h2>THIS SCREENING</h2>
-        </div>
-        <div class="countdown-units" id="cinema-countdown" aria-label="Cinema countdown"></div>
-      </section>
-    </aside>
+    <aside class="countdowns" id="countdowns" aria-label="Movie availability"></aside>
 
     <p class="play-hint" id="play-hint" aria-live="polite"></p>
   </main>

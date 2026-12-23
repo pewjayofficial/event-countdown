@@ -142,6 +142,11 @@ select {
   gap: 12px;
 }
 
+.optional-video-pickers[hidden],
+.video-picker[hidden] {
+  display: none;
+}
+
 .brand {
   display: inline-flex;
   width: clamp(130px, 16vw, 220px);
@@ -185,6 +190,10 @@ select {
 .video-picker {
   position: relative;
   display: block;
+}
+
+.video-picker.is-entering {
+  animation: picker-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
 .video-picker select {
@@ -333,20 +342,11 @@ select {
   font-weight: 700;
   letter-spacing: 0.16em;
   line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .cinema-heading {
-  display: flex;
-  align-items: center;
   gap: 10px;
-}
-
-.cinema-heading h2 {
-  margin: 0;
-  color: rgba(239, 249, 255, 0.91);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
 }
 
 .cinema-logo {
@@ -398,12 +398,21 @@ select {
 }
 
 .countdown-units.is-released {
-  display: block;
-  padding: 7px 4px 8px;
-  color: #9ce8ff;
-  font-size: 0.84rem;
-  font-weight: 600;
-  text-align: center;
+  display: flex;
+  min-height: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 8px 8px;
+  border: 1px solid rgba(69, 201, 255, 0.4);
+  border-radius: 8px;
+  background: linear-gradient(110deg, rgba(20, 75, 111, 0.4), rgba(3, 14, 29, 0.58));
+  box-shadow: inset 0 0 18px rgba(39, 183, 255, 0.08);
+  animation: tba-glow 2.8s ease-in-out infinite;
+}
+
+.countdown-units.is-released .release-promo {
+  font-size: clamp(1.1rem, 2.5vw, 1.6rem);
 }
 
 .countdown-units.is-tba,
@@ -484,6 +493,11 @@ select {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+@keyframes picker-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes hint-appear {
@@ -677,14 +691,10 @@ select {
   }
 
   .countdown-heading,
-  .cinema-heading h2 {
+  .cinema-heading {
     min-height: auto;
     margin-bottom: 6px;
     font-size: 0.58rem;
-  }
-
-  .cinema-heading h2 {
-    margin: 0;
   }
 
   .cinema-logo {

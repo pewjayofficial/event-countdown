@@ -8,11 +8,8 @@
 //   backdrop: "assets/movies/movie-folder/background.jpg",
 //   trailerVideos: [{ label: "Trailer 1", src: "assets/movies/movie-folder/trailer/1.mp4" }],
 //   tvSpotVideos: [{ label: "TV Spot 1", src: "assets/movies/movie-folder/tv-spot/1.mp4" }],
-//   release: "2027-12-25T00:00:00+08:00",
-//   releaseLabel: "THIS DECEMBER 2027" (optional theater card label instead of countdown)
-//   cinemaRelease: null (means no cinema release, or use a date string for a specific release date)
+//   countdownCards: [{ id: "theaters", subheading: "This Theaters", release: "2027-12-25T00:00:00+08:00", label: "NOW SHOWING" }]
 // }
-// Optional cinema label instead of a countdown: cinemaReleaseLabel: "THIS JANUARY 2028"
 
 const movies = {
   "angry-birds": {
@@ -37,10 +34,17 @@ const movies = {
       { label: '"Guess Who"', src: "assets/movies/the-angry-birds-movie-3/tv-spot/9.mp4" },
       { label: "Holiday Stress Season", src: "assets/movies/the-angry-birds-movie-3/tv-spot/10.mp4" },
       { label: "Team Chuck vs. Team Sonic", src: "assets/movies/the-angry-birds-movie-3/tv-spot/11.mp4" },
-      { label: "Let it Drop", src: "assets/movies/the-angry-birds-movie-3/tv-spot/12.mp4" }
+      { label: "Let it Drop", src: "assets/movies/the-angry-birds-movie-3/tv-spot/12.mp4" },
+      { label: "Christmas Caroling SPECIAL", src: "assets/movies/the-angry-birds-movie-3/tv-spot/13.mp4" },
+      { label: "This Party Is Just Getting Started", src: "assets/movies/the-angry-birds-movie-3/tv-spot/14.mp4" },
+      { label: "One Angry Family!", src: "assets/movies/the-angry-birds-movie-3/tv-spot/15.mp4" }
     ],
     release: "2026-12-23T16:00:00+08:00",
-    cinemaRelease: "2027-01-20T12:00:00+08:00",
+    countdownCards: [
+      { id: "theaters", subheading: "This Theaters", release: "2026-12-23T16:00:00+08:00", label: "NOW SHOWING" },
+      { id: "cinemas", subheading: "Only Big-screening", release: "2027-01-20T12:00:00+08:00", label: "WATCH NOW" },
+      { id: "watch-at-home", subheading: "Only Watch on Digital", release: "null", label: "WATCH NOW" },
+    ]
   },
 
   "bluey": {
@@ -53,7 +57,11 @@ const movies = {
     ],
     tvSpotVideos: [],
     release: "2027-08-06T00:00:00+08:00",
-    cinemaRelease: null
+    countdownCards: [
+      { id: "theaters", subheading: "This Theaters", release: "2027-08-06T00:00:00+08:00", label: "NOW SHOWING" },
+      { id: "cinemas", subheading: "Only Big-screening", release: null, label: "WATCH NOW" },
+      { id: "watch-at-home", subheading: "Only Watch on Digital", release: null, label: "WATCH NOW" },
+    ]
   }
 };
 
@@ -63,6 +71,7 @@ const source = document.querySelector("#movie-source");
 const select = document.querySelector("#movie-select");
 const trailerSelect = document.querySelector("#trailer-select");
 const tvSpotSelect = document.querySelector("#tv-spot-select");
+const optionalVideoPickers = document.querySelector(".optional-video-pickers");
 const backdrop = document.querySelector("#backdrop");
 const movieLogo = document.querySelector("#movie-logo");
 const movieTitle = document.querySelector("#movie-title");
@@ -70,10 +79,8 @@ const movieSubheading = document.querySelector("#movie-subheading");
 const releaseDate = document.querySelector("#release-date");
 const loadingState = document.querySelector("#loading-state");
 const playHint = document.querySelector("#play-hint");
-const countdowns = [
-  { element: document.querySelector("#theater-countdown"), target: "release", display: "releaseLabel" },
-  { element: document.querySelector("#cinema-countdown"), target: "cinemaRelease", display: "cinemaReleaseLabel" }
-];
+const countdownContainer = document.querySelector("#countdowns");
+let countdowns = [];
 
 let activeMovie;
 let countdownTimer;
@@ -111,18 +118,6 @@ function makeCountdownUnits(element) {
 }
 
 function updateCountdown(element, targetString, displayText) {
-  if (displayText) {
-    if (!element.classList.contains("is-featured")) {
-      element.classList.remove("is-released", "is-tba");
-      element.classList.add("is-featured");
-      const label = document.createElement("span");
-      label.className = "release-promo";
-      label.textContent = displayText;
-      element.replaceChildren(label);
-    }
-    return;
-  }
-
   if (element.classList.contains("is-featured")) {
     makeCountdownUnits(element);
   }
@@ -143,11 +138,11 @@ function updateCountdown(element, targetString, displayText) {
     return;
   }
 
-  if (element.classList.contains("is-tba") || element.classList.contains("is-released")) {
+  const remaining = Math.max(0, target - Date.now());
+  if (element.classList.contains("is-tba") || (element.classList.contains("is-released") && remaining > 0)) {
     makeCountdownUnits(element);
   }
   element.classList.remove("is-tba");
-  const remaining = Math.max(0, target - Date.now());
   const totalSeconds = Math.floor(remaining / 1000);
   const values = {
     days: Math.floor(totalSeconds / 86400),
@@ -157,8 +152,13 @@ function updateCountdown(element, targetString, displayText) {
   };
 
   if (remaining === 0) {
-    element.classList.add("is-released");
-    element.textContent = "NOW SCREENING";
+    if (!element.classList.contains("is-released")) {
+      element.classList.add("is-released");
+      const label = document.createElement("span");
+      label.className = "release-promo";
+      label.textContent = displayText || "NOW SHOWING";
+      element.replaceChildren(label);
+    }
     return;
   }
 
@@ -174,22 +174,56 @@ function updateCountdown(element, targetString, displayText) {
   }
 }
 
-function startCountdowns(movie) {
+function renderCountdownCards(cards) {
+  countdownContainer.replaceChildren();
+  countdowns = cards.map((card) => {
+    const section = document.createElement("section");
+    section.className = "countdown-card";
+    section.id = card.id;
+
+    const heading = document.createElement("h2");
+    heading.className = "countdown-heading";
+    heading.textContent = card.subheading;
+    if (card.id === "cinemas") {
+      heading.classList.add("cinema-heading");
+      const logo = document.createElement("img");
+      logo.src = "assets/movies/MegaWorldCinemas.png";
+      logo.alt = "";
+      logo.className = "cinema-logo";
+      heading.prepend(logo);
+    }
+
+    const element = document.createElement("div");
+    element.className = "countdown-units";
+    element.id = `${card.id}-countdown`;
+    element.setAttribute("aria-label", `${card.subheading} countdown`);
+
+    section.append(heading, element);
+    countdownContainer.append(section);
+    makeCountdownUnits(element);
+    return { ...card, element };
+  });
+}
+
+function startCountdowns() {
   if (countdownTimer) {
     window.clearInterval(countdownTimer);
   }
 
   for (const countdown of countdowns) {
-    updateCountdown(countdown.element, movie[countdown.target], movie[countdown.display]);
+    updateCountdown(countdown.element, countdown.release, countdown.label);
   }
   countdownTimer = window.setInterval(() => {
     for (const countdown of countdowns) {
-      updateCountdown(countdown.element, movie[countdown.target], movie[countdown.display]);
+      updateCountdown(countdown.element, countdown.release, countdown.label);
     }
   }, 1000);
 }
 
 function populateVideoSelect(selectElement, placeholder, videos) {
+  const picker = selectElement.closest(".video-picker");
+  picker.hidden = videos.length === 0;
+  picker.classList.remove("is-entering");
   selectElement.replaceChildren();
   const placeholderOption = document.createElement("option");
   placeholderOption.value = "";
@@ -203,6 +237,10 @@ function populateVideoSelect(selectElement, placeholder, videos) {
     selectElement.append(option);
   }
   selectElement.disabled = videos.length === 0;
+  if (videos.length > 0) {
+    void picker.offsetWidth;
+    picker.classList.add("is-entering");
+  }
 }
 
 function playVideoClip(clip) {
@@ -280,10 +318,14 @@ function loadMovie(movieId, animate = false) {
     movieLogo.alt = `${movie.title} logo`;
     releaseDate.textContent = ` ${formatReleaseDate(movie.release)}`;
     loadBackdropImage(movie.backdrop);
-    startCountdowns(movie);
+    renderCountdownCards(movie.countdownCards || []);
+    startCountdowns();
 
-    populateVideoSelect(trailerSelect, "TRAILER", movie.trailerVideos || []);
-    populateVideoSelect(tvSpotSelect, "TV SPOT", movie.tvSpotVideos || []);
+    const trailerVideos = movie.trailerVideos || [];
+    const tvSpotVideos = movie.tvSpotVideos || [];
+    populateVideoSelect(trailerSelect, "TRAILER", trailerVideos);
+    populateVideoSelect(tvSpotSelect, "TV SPOT", tvSpotVideos);
+    optionalVideoPickers.hidden = trailerVideos.length === 0 && tvSpotVideos.length === 0;
 
     page.classList.remove("video-ready");
     loadingState.textContent = "Preparing the picture";
@@ -349,6 +391,4 @@ document.addEventListener("pointerdown", () => {
   });
 });
 
-makeCountdownUnits(countdowns[0].element);
-makeCountdownUnits(countdowns[1].element);
 loadMovie(select.value);
